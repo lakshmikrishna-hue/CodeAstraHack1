@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import { createServer as createViteServer } from 'vite';
 import {
   BRIEFREADY_MODEL,
   BRIEFREADY_RESPONSE_SCHEMA,
@@ -57,6 +56,10 @@ function isTransientUpstreamError(err: unknown): boolean {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
 
   app.post('/api/review', async (req, res) => {
     try {
@@ -210,6 +213,7 @@ async function startServer() {
   });
 
   if (!isProduction) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -234,3 +238,4 @@ async function startServer() {
 }
 
 startServer();
+
