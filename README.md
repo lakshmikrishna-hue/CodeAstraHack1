@@ -41,10 +41,26 @@ BriefReady turns one pasted client project request into an editable project brie
 5. Build and run for production:
    ```bash
    npm run build
-   npm start
+   NODE_ENV=production npm start
    ```
+
+## Deploying to Render
+
+This repository includes a `render.yaml` Blueprint for deploying **BriefReady** as a Render Web Service:
+
+1. Push the repository to GitHub (ensure `.env` is never committed).
+2. In the [Render Dashboard](https://dashboard.render.com), choose **New + → Blueprint** and select this repository (or create a **Web Service** manually with:
+   - **Runtime**: `Node`
+   - **Build Command**: `npm install --include=dev && npm run build`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/api/health`).
+3. Add the required environment variable in Render's **Environment** settings:
+   - `GEMINI_API_KEY` = your Google Gemini API key
+   - `NODE_ENV` = `production`
+4. Click **Deploy** — Render will build the Vite frontend into `dist/` and run `server.ts` on Render's assigned `PORT`.
 
 ## AI & Model Tools Used
 
 - **Google Gemini API (`@google/genai` SDK, `gemini-4-hydrogen`)**: Used server-side in `/api/review` with strict JSON `responseSchema` (`src/ai/briefSpec.ts`) to extract confirmed facts, flag unclear/missing items and vague terms, draft confirmed brief fields, and generate prioritised client questions.
 - **Development Tools**: Google AI Studio and Claude for planning and AI-assisted code, plus deterministic TypeScript verification (`src/utils/reviewVerification.ts`).
+
